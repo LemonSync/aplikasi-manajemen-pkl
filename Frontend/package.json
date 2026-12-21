@@ -11,7 +11,7 @@
     "lint": "eslint . --ext .vue,.ts,.tsx --fix"
   },
   "dependencies": {
-    "@vueuse/core": "^10.11.1",
+    "@vueuse/core": "^15.1.0",
     "axios": "^1.7.7",
     "pinia": "^4.0.3"
   },
