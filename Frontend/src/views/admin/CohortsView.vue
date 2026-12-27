@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { cohortService, type CohortRecord } from '@/services/api.service';
+import { useCohortStore } from '@/stores/cohort.store';
 import { extractErrorMessage } from '@/services/http';
 import Modal from '@/components/Modal.vue';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
@@ -9,6 +10,7 @@ import StatusBadge from '@/components/StatusBadge.vue';
 import { confirmDialog } from '@/composables/useDialog';
 import { notify } from '@/composables/useNotify';
 
+const cohortStore = useCohortStore();
 const cohorts = ref<CohortRecord[]>([]);
 const loading = ref(true);
 const saving = ref(false);
@@ -86,6 +88,7 @@ const submit = async (): Promise<void> => {
     }
     resetForm();
     await load();
+    await cohortStore.refresh();
   } catch (e) {
     notify.error(extractErrorMessage(e));
   } finally {
@@ -123,6 +126,7 @@ const setActive = async (c: CohortRecord): Promise<void> => {
   notify.clear();
   try {
     await cohortService.setActive(c.id);
+    await cohortStore.refresh(c.id);
     notify.success(`"${c.name}" kini menjadi gelombang aktif.`);
     await load();
   } catch (e) {
@@ -134,38 +138,70 @@ onMounted(load);
 </script>
 
 <template>
-  <div class="space-y-6">
-
+  <div class="space-y-5">
     <div class="card">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-semibold text-gray-800">Gelombang</h2>
-        <button class="btn-primary" @click="openCreate">Tambah</button>
+      <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold text-ink-900">Manajemen Gelombang PKL</h2>
+          <p class="mt-0.5 text-xs text-ink-500">
+            Gelombang aktif menjadi acuan utama data PKL. Hanya gelombang berstatus
+            <span class="font-semibold text-ink-700">OPEN</span> yang dapat dijadikan gelombang aktif.
+          </p>
+        </div>
+        <button class="btn-primary shrink-0" @click="openCreate">+ Tambah Gelombang</button>
       </div>
 
       <SkeletonTable v-if="loading" :rows="4" :cols="5" />
-      <table v-else class="table">
-        <thead><tr><th>Nama</th><th>Tahun</th><th>Status</th><th>Aktif</th><th></th></tr></thead>
-        <tbody>
-          <tr v-for="c in cohorts" :key="c.id">
-            <td>{{ c.name }}</td>
-            <td>{{ c.academicYear ?? '-' }}</td>
-            <td><StatusBadge :status="c.status" /></td>
-            <td>
-              <span v-if="c.isActive" class="badge bg-emerald-100 text-emerald-700">Aktif</span>
-              <button
-                v-else-if="c.status === 'OPEN'"
-                class="text-primary-600 hover:underline"
-                @click="setActive(c)"
-              >
-                Jadikan Aktif
-              </button>
-              <span v-else class="text-gray-400">-</span>
-            </td>
-            <td class="text-right"><button class="text-primary-600 hover:underline" @click="edit(c)">Edit</button></td>
-          </tr>
-          <tr v-if="cohorts.length === 0"><td colspan="5" class="py-4 text-center text-gray-400">Belum ada gelombang.</td></tr>
-        </tbody>
-      </table>
+      <div v-else class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nama Gelombang</th>
+              <th>Tahun Akademik</th>
+              <th>Status</th>
+              <th>Gelombang Aktif</th>
+              <th class="text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="c in cohorts"
+              :key="c.id"
+              :class="c.isActive ? 'bg-primary-50/40' : ''"
+            >
+              <td>
+                <p class="font-semibold text-ink-900">{{ c.name }}</p>
+                <p v-if="c.description" class="text-xs text-ink-500">{{ c.description }}</p>
+              </td>
+              <td>{{ c.academicYear ?? '-' }}</td>
+              <td><StatusBadge :status="c.status" /></td>
+              <td>
+                <span v-if="c.isActive" class="badge bg-ok-soft text-ok">Aktif Global</span>
+                <button
+                  v-else-if="c.status === 'OPEN'"
+                  class="text-xs font-semibold text-primary-600 hover:underline"
+                  @click="setActive(c)"
+                >
+                  Jadikan Aktif
+                </button>
+                <span v-else class="text-xs text-ink-400" title="Ubah status ke OPEN terlebih dahulu">
+                  Perlu status OPEN
+                </span>
+              </td>
+              <td class="text-right">
+                <button class="text-xs font-semibold text-primary-600 hover:underline" @click="edit(c)">
+                  Edit
+                </button>
+              </td>
+            </tr>
+            <tr v-if="cohorts.length === 0">
+              <td colspan="5" class="py-8 text-center text-sm text-ink-400">
+                Belum ada gelombang. Klik "+ Tambah Gelombang" untuk memulai.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <Modal
@@ -180,13 +216,16 @@ onMounted(load);
         <div><label class="label">Tahun Akademik</label><input v-model="formYear" class="input" placeholder="2026/2027" /></div>
         <div><label class="label">Deskripsi</label><input v-model="formDesc" class="input" /></div>
         <div v-if="editId">
-          <label class="label">Status</label>
+          <label class="label">Status Gelombang</label>
           <select v-model="formStatus" class="input">
-            <option value="DRAFT">DRAFT</option>
-            <option value="OPEN">OPEN (Aktif)</option>
-            <option value="CLOSED">CLOSED</option>
-            <option value="ARCHIVED">ARCHIVED</option>
+            <option value="DRAFT">DRAFT — Persiapan (belum dibuka)</option>
+            <option value="OPEN">OPEN — Dibuka / Berjalan</option>
+            <option value="CLOSED">CLOSED — Ditutup (akun siswa/ketua/DUDI dinonaktifkan)</option>
+            <option value="ARCHIVED">ARCHIVED — Diarsipkan</option>
           </select>
+          <p class="mt-1.5 text-xs text-ink-500">
+            Menutup atau mengarsipkan gelombang akan menonaktifkan akun siswa, ketua, dan DUDI terkait sementara.
+          </p>
         </div>
       </div>
       <template #footer>

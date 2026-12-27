@@ -459,17 +459,19 @@ onMounted(loadTeachers);
     </Modal>
 
     <!-- Modal Hasil Akun Otomatis -->
-    <Modal :open="!!accountsModal" title="Akun Guru Dibuat Otomatis" size="lg" @close="accountsModal = null">
-      <div v-if="accountsModal" class="space-y-4 text-sm">
-        <p class="text-gray-800">
-          <b>{{ accountsModal.accounts.length }}</b> akun dibuat (username = NIP, wajib ganti password saat login)
+    <Modal :open="!!accountsModal" title="Akun Guru Berhasil Dibuat" size="lg" @close="accountsModal = null">
+      <div v-if="accountsModal" class="space-y-3 text-sm">
+        <p class="text-gray-600">
+          <b>{{ accountsModal.accounts.length }}</b> akun dibuat (username = NIP, wajib ganti password saat login pertama)
           <span v-if="accountsModal.skipped > 0"> · {{ accountsModal.skipped }} sudah punya akun</span>
           <span v-if="accountsModal.errors.length > 0"> · {{ accountsModal.errors.length }} gagal</span>.
-          <b>Catat/salin password sekarang — hanya ditampilkan sekali.</b>
         </p>
-        <div v-if="accountsModal.accounts.length" class="overflow-x-auto rounded border border-gray-200">
+        <p class="font-medium text-amber-600">
+          Salin &amp; catat sekarang — password hanya ditampilkan sekali.
+        </p>
+        <div v-if="accountsModal.accounts.length" class="overflow-x-auto rounded border border-emerald-200 bg-emerald-50">
           <table class="min-w-full text-left text-xs">
-            <thead class="bg-gray-50 text-gray-500">
+            <thead class="border-b border-emerald-200 bg-emerald-100/60 text-emerald-900">
               <tr>
                 <th class="px-3 py-2">NIP</th>
                 <th class="px-3 py-2">Nama</th>
@@ -477,12 +479,22 @@ onMounted(loadTeachers);
                 <th class="px-3 py-2">Password</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
+            <tbody class="divide-y divide-emerald-200/70 text-emerald-900">
               <tr v-for="a in accountsModal.accounts" :key="a.userId">
                 <td class="px-3 py-1.5 font-mono">{{ a.nip }}</td>
                 <td class="px-3 py-1.5">{{ a.fullName }}</td>
                 <td class="px-3 py-1.5 font-mono">{{ a.username }}</td>
-                <td class="px-3 py-1.5 font-mono">{{ a.password }}</td>
+                <td class="px-3 py-1.5 font-mono font-semibold">
+                  {{ a.password }}
+                  <button
+                    class="ml-2 text-emerald-700 hover:text-emerald-900"
+                    title="Salin username dan password"
+                    :aria-label="`Salin kredensial ${a.username}`"
+                    @click="copyAccount(a)"
+                  >
+                    <AppIcon name="clipboard" :size="14" />
+                  </button>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -497,9 +509,9 @@ onMounted(loadTeachers);
         </div>
       </div>
       <template #footer>
-        <button class="btn-secondary" @click="accountsModal = null">Tutup</button>
+        <button class="btn-secondary" @click="accountsModal = null">Selesai</button>
         <button class="btn-primary" :disabled="!accountsModal?.accounts.length" @click="copyAccounts">
-          Salin Semua
+          <AppIcon name="clipboard" :size="14" /> Salin Semua
         </button>
       </template>
     </Modal>

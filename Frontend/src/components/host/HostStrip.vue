@@ -88,13 +88,13 @@ const transcript = computed(() => lines.value.slice(0, -1));
 <template>
   <div
     v-if="active"
-    class="flex items-start gap-3 border-l-[3px] border-l-primary-600 bg-primary-50 p-3"
+    class="flex items-center gap-4 rounded-xl border border-primary-200/80 bg-gradient-to-r from-primary-50 via-white to-primary-50/40 p-4 shadow-sm"
     :class="shown < queue.length ? 'cursor-pointer' : ''"
     role="status"
     aria-live="polite"
     @click="advance"
   >
-    <HostCharacter :pose="active.pose" :art="active.art" size="badge" enter />
+    <HostCharacter :pose="active.pose" :art="active.art" size="md" enter />
     <div class="min-w-0 flex-1">
       <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-700">{{ HOST_NAME }}</p>
       <ul v-if="transcript.length" class="mt-0.5 space-y-0.5 border-l border-primary-200 pl-2">

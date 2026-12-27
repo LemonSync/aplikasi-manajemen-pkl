@@ -175,7 +175,7 @@ onMounted(load);
             <LoadingSpinner v-if="submitting" inline />
             {{ submitting ? 'Mengirim…' : 'Kirim Usulan' }}
           </button>
-          <button type="button" class="btn-secondary" @click="router.push({ name: 'registration' })">
+          <button type="button" class="btn-secondary" @click="router.push({ name: 'student-workflow' })">
             Kembali ke Pendaftaran
           </button>
         </div>

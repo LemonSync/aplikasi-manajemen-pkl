@@ -3,7 +3,6 @@ import { onMounted, ref } from 'vue';
 import { configService, type ConfigIndustry, type ConfigMajor } from '@/services/api.service';
 import { extractErrorMessage } from '@/services/http';
 import Modal from '@/components/Modal.vue';
-import WaBotCard from './config/WaBotCard.vue';
 import { confirmDialog } from '@/composables/useDialog';
 import { notify } from '@/composables/useNotify';
 
@@ -121,7 +120,6 @@ onMounted(() => void load());
       </div>
       <div class="mt-3 flex gap-2"><button class="btn-secondary" :disabled="saving" @click="clearSignature">Bersihkan</button><button class="btn-primary" :disabled="saving" @click="saveSignature">{{ saving ? 'Menyimpan…' : 'Simpan Tanda Tangan' }}</button></div>
     </div>
-    <WaBotCard />
     <div class="card">
       <div class="mb-4 flex items-center justify-between"><div><h2 class="text-lg font-semibold">Kode & Nama Jurusan</h2><p class="text-sm text-gray-500">Dipakai Master Siswa, Master Guru, dan daftar kelas.</p></div><button class="btn-primary" @click="openMajor()">Tambah Jurusan</button></div>
       <div v-if="loading" class="loading" /><table v-else class="table"><thead><tr><th>Kode</th><th>Nama Jurusan</th><th class="text-right">Aksi</th></tr></thead><tbody><tr v-for="m in majors" :key="m.id"><td class="font-mono">{{ m.code }}</td><td>{{ m.name }}</td><td class="text-right"><button class="text-primary-600 hover:underline" @click="openMajor(m)">Ubah</button><button class="ml-3 text-red-600 hover:underline" @click="removeMajor(m)">Hapus</button></td></tr><tr v-if="!majors.length"><td colspan="3" class="py-4 text-center text-gray-400">Belum ada jurusan.</td></tr></tbody></table>

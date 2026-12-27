@@ -465,7 +465,13 @@ export class UserManageService {
       throw new BadRequestError('Tidak dapat menghapus akun sendiri');
     }
 
-    const user = await prisma.user.findUnique({ where: { id } });
+    const user = await prisma.user.findUnique({
+      where: { id },
+      include: {
+        studentProfile: { select: { nisn: true } },
+        teacherProfile: { select: { nip: true } },
+      },
+    });
     if (!user) throw new NotFoundError(MESSAGES.NOT_FOUND);
 
     // Guard role: ADMIN hanya boleh hapus siswa & guru pembimbing.
@@ -483,12 +489,14 @@ export class UserManageService {
     // Pendaftaran milik user ini IKUT dinonaktifkan bila belum selesai
     // (DRAFT/DIAJUKAN/DISETUJUI) supaya tidak menggantung setelah akun
     // siswa dinonaktifkan.
-    const [, orphanedRegs] = await prisma.$transaction([
-      prisma.user.update({
+    const now = new Date();
+    const orphanedRegs = await prisma.$transaction(async (tx) => {
+      await tx.user.update({
         where: { id },
-        data: { deletedAt: new Date() },
-      }),
-      prisma.registration.updateMany({
+        data: { deletedAt: now },
+      });
+
+      const regs = await tx.registration.updateMany({
         where: {
           studentId: id,
           deletedAt: null,
@@ -500,9 +508,23 @@ export class UserManageService {
             ],
           },
         },
-        data: { deletedAt: new Date() },
-      }),
-    ]);
+        data: { deletedAt: now },
+      });
+
+      if (user.role === 'SISWA' && user.studentProfile?.nisn) {
+        await tx.studentRegistry.updateMany({
+          where: { nisn: user.studentProfile.nisn, isActive: true },
+          data: { isActive: false },
+        });
+      } else if (user.role === 'GURU_PEMBIMBING' && user.teacherProfile?.nip) {
+        await tx.teacherRegistry.updateMany({
+          where: { nip: user.teacherProfile.nip, isActive: true },
+          data: { isActive: false },
+        });
+      }
+
+      return regs;
+    });
     return { ...user, orphanedRegistrations: orphanedRegs.count };
   }
 
@@ -517,7 +539,13 @@ export class UserManageService {
       throw new BadRequestError('Tidak dapat mereset password akun sendiri');
     }
 
-    const user = await prisma.user.findUnique({ where: { id } });
+    const user = await prisma.user.findUnique({
+      where: { id },
+      include: {
+        studentProfile: { select: { nisn: true } },
+        teacherProfile: { select: { nip: true } },
+      },
+    });
     if (!user) throw new NotFoundError(MESSAGES.NOT_FOUND);
 
     // Guard role: ADMIN hanya boleh reset siswa & guru pembimbing.

@@ -538,7 +538,6 @@ export class CertificateService {
       kepalaName: signatory?.name ?? null,
       kepalaNip: signatory?.nip ?? null,
       kepalaBagianName: cert.kepalaBagianName,
-      signatureBuffer: signatory?.signaturePath ? readStoredFile(signatory.signaturePath) : null,
       companyLogoBuffer: cert.logoPath ? readStoredFile(cert.logoPath) : null,
       qrBuffer: await this.qrFor(cert.number, nisn),
     };

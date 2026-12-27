@@ -8,7 +8,6 @@ import { toast } from '@/composables/useToast';
 import { NAV_ITEMS, isNavItemVisible } from '@/config/nav';
 import AppIcon from '@/components/AppIcon.vue';
 import CountUp from '@/components/CountUp.vue';
-import PageHeader from '@/components/PageHeader.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import { PHASE_LABELS, ROLE_LABELS, type StudentPhase } from '@/types';
 
@@ -201,44 +200,40 @@ onMounted(() => {
 
 <template>
   <div class="space-y-6">
-    <!-- Hero -->
+    <!-- Header Sambutan Ringkas -->
     <section
-      class="relative overflow-hidden rounded-none bg-gradient-to-br from-ink-900 via-ink-800 to-primary-900 p-6 text-white shadow-lg"
+      class="card flex flex-wrap items-center justify-between gap-4"
+      data-reveal="left"
     >
-      <div class="hero-glow pointer-events-none absolute inset-0" aria-hidden="true" />
-      <!-- Garis aksen menjalar dari kiri saat hero pertama kali tampil -->
-      <span class="absolute inset-x-0 top-0 h-[3px] origin-left bg-gradient-to-r from-primary-400 via-accent to-transparent" aria-hidden="true" />
-
-      <div class="relative flex flex-wrap items-center justify-between gap-4">
-        <div class="min-w-0" data-reveal="left">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary-300">
-            {{ roleLabel }}
-          </p>
-          <h2 class="mt-1 text-2xl font-bold tracking-tight">
-            Halo, {{ auth.user?.username }}!
-          </h2>
-          <div class="mt-4 flex flex-wrap gap-2">
-            <span class="badge bg-white/10 text-white">
-              <span
-                class="mr-1.5 inline-block h-1.5 w-1.5 rounded-full"
-                :class="phaseStatus.tone === 'ok' ? 'animate-pulse-ring bg-ok-400' : 'bg-primary-300'"
-                aria-hidden="true"
-              />
-              {{ phaseStatus.label }}
-            </span>
-            <span v-if="auth.phase" class="badge bg-white/10 text-white">
-              Fase: {{ PHASE_LABELS[auth.phase] }}
-            </span>
-            <span v-if="cohortStore.activeCohort" class="badge bg-white/10 text-white">
-              {{ cohortStore.activeCohort.name }}
-            </span>
-          </div>
-        </div>
+      <div class="flex min-w-0 items-center gap-4">
         <UserAvatar
           :seed="auth.user?.username"
-          class="hidden h-14 w-14 ring-1 ring-white/25 transition-transform duration-300 ease-spring hover:scale-105 sm:block"
-          data-reveal="scale"
+          class="hidden h-12 w-12 shrink-0 ring-1 ring-primary-200 sm:block"
         />
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary-600">
+            {{ roleLabel }}
+          </p>
+          <h2 class="mt-0.5 truncate text-xl font-bold tracking-tight text-ink-900 sm:text-2xl">
+            Halo, {{ auth.user?.username }}!
+          </h2>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="badge bg-primary-50 text-primary-700">
+          <span
+            class="mr-1.5 inline-block h-1.5 w-1.5 rounded-full"
+            :class="phaseStatus.tone === 'ok' ? 'animate-pulse-ring bg-ok-400' : 'bg-primary-400'"
+            aria-hidden="true"
+          />
+          {{ phaseStatus.label }}
+        </span>
+        <span v-if="auth.phase" class="badge bg-raise text-ink-700">
+          {{ PHASE_LABELS[auth.phase] }}
+        </span>
+        <span v-if="cohortStore.activeCohort" class="badge bg-raise text-ink-700">
+          {{ cohortStore.activeCohort.name }}
+        </span>
       </div>
     </section>
 
@@ -255,10 +250,6 @@ onMounted(() => {
     </div>
 
     <!-- Tile statistik -->
-    <PageHeader
-      title="Ringkasan"
-      subtitle="Kondisi terbaru pada gelombang aktif."
-    />
     <div v-if="loading" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="i in 6" :key="i" class="card flex items-center gap-3">
         <div class="skeleton h-10 w-10 rounded-none" />
@@ -272,7 +263,7 @@ onMounted(() => {
       v-else-if="tiles.length"
       class="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
-      <div v-for="tile in tiles" :key="tile.key" class="card card-hover group flex items-center gap-3">
+      <div v-for="tile in tiles" :key="tile.key" class="card card-hover group flex items-center gap-3.5">
         <span
           class="flex h-11 w-11 shrink-0 items-center justify-center rounded-none transition-transform duration-300 ease-spring group-hover:scale-105"
           :class="TONE_CLASS[tile.tone]"
@@ -289,10 +280,6 @@ onMounted(() => {
         </div>
       </div>
     </div>
-    <p v-else class="card text-sm text-ink-500">
-      Belum ada angka ringkas untuk peran Anda. Gunakan tautan cepat di bawah untuk melihat data
-      lengkap.
-    </p>
 
     <!-- Fase aktif per gelombang (admin) -->
     <section v-if="!loading && cohortPhases.length" class="card" data-reveal>
@@ -317,7 +304,7 @@ onMounted(() => {
     <!-- Tautan cepat -->
     <section v-if="quickActions.length" class="card" data-reveal>
       <h3 class="mb-3 text-sm font-semibold text-ink-900">Aksi cepat</h3>
-      <div class="stagger grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div class="stagger grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         <RouterLink
           v-for="action in quickActions"
           :key="action.route"

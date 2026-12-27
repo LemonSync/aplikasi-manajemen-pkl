@@ -311,23 +311,17 @@
 
   /* ============ Sidebar ============ */
   .side-link {
-    @apply relative flex items-center gap-3 rounded-none px-3 py-2 text-[13px] font-medium text-ink-300 transition-[background-color,color,transform,padding] duration-200 ease-spring hover:bg-white/5 hover:text-white hover:pl-4;
+    @apply relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-white/75 transition-colors duration-150 hover:bg-white/10 hover:text-white;
     animation: nav-in var(--dur-slow) var(--ease-out) both;
   }
   .side-link-active {
-    @apply bg-primary-600/25 text-white;
-  }
-  .side-link-active::before {
-    content: '';
-    @apply absolute left-0 top-0 h-full w-[3px] bg-accent;
-    animation: edge-grow var(--dur-slow) var(--ease-out) both;
+    @apply bg-white/15 font-semibold text-white shadow-sm;
   }
   .side-link:focus-visible {
     outline-color: rgb(var(--p-300));
   }
   .side-section {
-    /* ink-500 di atas ink-900 hanya 2.6:1 — label section harus tetap terbaca. */
-    @apply px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-300/65;
+    @apply px-3 pb-1.5 pt-5 text-[10px] font-semibold uppercase tracking-wider text-white/45 first:pt-2;
   }
 
   /* ============ Item menu dropdown ============ */

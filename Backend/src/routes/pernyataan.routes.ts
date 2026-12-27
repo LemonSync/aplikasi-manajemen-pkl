@@ -19,7 +19,7 @@ router.get('/prefill', authorizeRoles(Role.SISWA), pernyataanController.prefill)
 router.post(
   '/generate',
   authorizeRoles(Role.SISWA),
-  requirePhase(StudentPhase.NON_PKL),
+  requirePhase(StudentPhase.PRA_PKL, StudentPhase.NON_PKL, StudentPhase.PKL_AKTIF, StudentPhase.PKL_SELESAI),
   requireCohortActive,
   validate({ body: generatePernyataanSchema }),
   pernyataanController.generate

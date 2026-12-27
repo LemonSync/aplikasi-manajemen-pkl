@@ -271,6 +271,18 @@ export class DocumentService {
     }
     if (doc.ownerId === actor.id) return doc;
 
+    if (doc.type === DocumentType.SURAT_PERMOHONAN && doc.registrationId) {
+      const regAccess = await prisma.registration.findFirst({
+        where: {
+          id: doc.registrationId,
+          deletedAt: null,
+          studentId: actor.id,
+        },
+        select: { id: true },
+      });
+      if (regAccess) return doc;
+    }
+
     throw new ForbiddenError(MESSAGES.SCOPE);
   }
 

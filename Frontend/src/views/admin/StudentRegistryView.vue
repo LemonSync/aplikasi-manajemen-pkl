@@ -286,23 +286,45 @@ watch(
             Akun otomatis dibuat: {{ importResult.accounts.created.length }}
             <span v-if="importResult.accounts.classBackfilled">· Kelas terisi: {{ importResult.accounts.classBackfilled }}</span>
           </p>
-          <div v-if="importResult.accounts?.created.length" class="mt-2 rounded border border-emerald-200 bg-emerald-50 p-2">
-            <div class="flex items-center justify-between gap-2">
-              <p class="font-medium text-emerald-800">Kredensial akun baru (simpan sekarang):</p>
+          <div v-if="importResult.accounts?.created.length" class="mt-3">
+            <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
+              <p class="font-medium text-emerald-700">
+                Akun login dibuat otomatis ({{ importResult.accounts.created.length }}) —
+                catat/salin password sekarang, hanya ditampilkan sekali:
+              </p>
               <button class="btn-secondary !px-2 !py-1 text-xs" title="Salin semua kredensial" aria-label="Salin semua kredensial" @click="copyStudentAccounts()">
                 <AppIcon name="clipboard" :size="14" /> Salin Semua
               </button>
             </div>
-            <div class="mt-2 space-y-1">
-              <div v-for="account in importResult.accounts.created" :key="account.userId" class="flex flex-wrap items-center gap-2 text-emerald-800">
-                <span class="w-24 font-mono text-xs">{{ account.nisn }}</span>
-                <span class="min-w-32 flex-1">{{ account.fullName }}</span>
-                <span class="font-mono">{{ account.username }}</span>
-                <span class="font-mono font-semibold">{{ account.password }}</span>
-                <button class="text-emerald-700 hover:text-emerald-900" title="Salin username dan password" :aria-label="`Salin kredensial ${account.username}`" @click="copyStudentAccount(account)">
-                  <AppIcon name="clipboard" :size="15" />
-                </button>
-              </div>
+            <div class="mt-1 max-h-60 overflow-auto rounded border bg-white">
+              <table class="table text-xs">
+                <thead>
+                  <tr>
+                    <th>NISN</th>
+                    <th>Nama</th>
+                    <th>Username</th>
+                    <th>Password</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="account in importResult.accounts.created" :key="account.userId">
+                    <td class="font-mono">{{ account.nisn }}</td>
+                    <td>{{ account.fullName }}</td>
+                    <td class="font-mono">{{ account.username }}</td>
+                    <td class="font-mono">
+                      {{ account.password }}
+                      <button
+                        class="ml-2 text-primary-600 hover:text-primary-800"
+                        title="Salin username dan password"
+                        :aria-label="`Salin kredensial ${account.username}`"
+                        @click="copyStudentAccount(account)"
+                      >
+                        <AppIcon name="clipboard" :size="14" />
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         <div v-if="importResult.duplicates.length > 0" class="mt-2">

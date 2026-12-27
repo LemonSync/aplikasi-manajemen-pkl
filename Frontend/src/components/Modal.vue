@@ -1,3 +1,7 @@
+<script lang="ts">
+let modalZCounter = 50;
+</script>
+
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useFocusTrap } from '@/composables/useFocusTrap';
@@ -25,6 +29,15 @@ const emit = defineEmits<{ close: [] }>();
 
 const panel = ref<HTMLElement | null>(null);
 const isOpen = computed(() => props.open);
+const zIndex = ref(50);
+
+watch(
+  isOpen,
+  (v) => {
+    if (v) zIndex.value = ++modalZCounter;
+  },
+  { immediate: true }
+);
 
 const NOTICE_TONES: Record<NotifyKind, string> = {
   error: 'bg-no-soft text-no',
@@ -85,7 +98,7 @@ useFocusTrap(panel, isOpen);
 <template>
   <Teleport to="body">
     <Transition name="modal">
-      <div v-if="open" class="modal-overlay" @click.self="dismissible && close()">
+      <div v-if="open" class="modal-overlay" :style="{ zIndex }" @click.self="dismissible && close()">
         <div
           ref="panel"
           class="modal-panel"

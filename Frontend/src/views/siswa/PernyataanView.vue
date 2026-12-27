@@ -205,69 +205,63 @@ onMounted(load);
       </div>
     </div>
 
-    <div class="card">
-      <h2 class="mb-2 text-lg font-semibold text-gray-800">Surat Pernyataan Peserta PKL</h2>
-      <p class="mb-4 text-sm text-gray-500">
-        Isi data di bawah, lalu tekan <strong>"Buat Surat Pernyataan"</strong>. Sistem akan membuat file PDF
-        berisi peraturan, data Anda, dan blok tanda tangan (siswa + materai, ortu, wali kelas).
-        Setelah itu: <strong>unduh &rarr; print &rarr; tanda tangan &rarr; tempel materai &rarr;
-        foto/scan &rarr; unggah kembali</strong> untuk diverifikasi admin.
-      </p>
-      <p class="mb-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500">
-        <strong>Nama siswa</strong> &amp; <strong>kelas/program keahlian</strong> diambil dari data master siswa (NISN),
-        sedangkan <strong>tempat PKL</strong> diambil dari pendaftaran Fase 1 —
-        keduanya tidak dapat diubah.
-      </p>
+    <div class="card space-y-5">
+      <div>
+        <h2 class="text-lg font-semibold text-ink-900">1. Buat Surat Pernyataan (PDF)</h2>
+        <p class="mt-0.5 text-xs text-ink-500">
+          Lengkapi data di bawah, buat PDF, lalu unduh, cetak, tanda tangani di atas materai, dan unggah kembali.
+        </p>
+      </div>
 
       <div v-if="loading" class="loading" />
       <template v-else>
+        <!-- Ringkasan data otomatis -->
+        <dl class="grid grid-cols-1 gap-3 rounded-lg bg-raise p-3.5 text-xs sm:grid-cols-3">
+          <div>
+            <dt class="text-ink-500">Nama Siswa/I</dt>
+            <dd class="mt-0.5 font-semibold text-ink-900">{{ prefill.namaSiswa || '-' }}</dd>
+          </div>
+          <div>
+            <dt class="text-ink-500">Kelas / Program Keahlian</dt>
+            <dd class="mt-0.5 font-semibold text-ink-900">{{ prefill.kelasJurusan || '-' }}</dd>
+          </div>
+          <div>
+            <dt class="text-ink-500">Tempat PKL</dt>
+            <dd class="mt-0.5 font-semibold text-ink-900">{{ prefill.tempatPkl || '-' }}</dd>
+          </div>
+          <div>
+            <dt class="text-ink-500">Tanggal PKL</dt>
+            <dd class="mt-0.5 font-semibold text-ink-900">{{ prefill.tanggalPkl || '-' }}</dd>
+          </div>
+          <div>
+            <dt class="text-ink-500">Tahun Pelajaran</dt>
+            <dd class="mt-0.5 font-semibold text-ink-900">{{ prefill.tahunPelajaran || '-' }}</dd>
+          </div>
+        </dl>
+
+        <!-- Input yang diisi siswa -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label class="label">Nama Siswa/I</label>
-            <input v-model="prefill.namaSiswa" class="input bg-gray-50" readonly />
-            <p class="mt-1 text-xs text-gray-400">Otomatis dari data master siswa (NISN).</p>
-          </div>
-          <div>
-            <label class="label">Kelas / Program Keahlian</label>
-            <input v-model="prefill.kelasJurusan" class="input bg-gray-50" readonly />
-            <p class="mt-1 text-xs text-gray-400">Otomatis dari data master siswa (NISN).</p>
-          </div>
-          <div>
             <label class="label">Nama Orang Tua/Wali <span class="text-red-500">*</span></label>
-            <input v-model="prefill.namaOrtu" class="input" :disabled="phaseLocked" />
+            <input v-model="prefill.namaOrtu" class="input" placeholder="Nama lengkap orang tua/wali" :disabled="phaseLocked" />
           </div>
           <div>
             <label class="label">Alamat Siswa/I <span class="text-red-500">*</span></label>
-            <input v-model="prefill.alamatSiswa" class="input" :disabled="phaseLocked" />
+            <input v-model="prefill.alamatSiswa" class="input" placeholder="Alamat lengkap saat ini" :disabled="phaseLocked" />
           </div>
           <div>
             <label class="label">No. HP Orang Tua/Wali <span class="text-red-500">*</span></label>
-            <input v-model="prefill.hpOrtu" class="input" :disabled="phaseLocked" />
+            <input v-model="prefill.hpOrtu" class="input" placeholder="08xxxxxxxxxx" :disabled="phaseLocked" />
           </div>
           <div>
             <label class="label">No. HP Siswa <span class="text-red-500">*</span></label>
-            <input v-model="prefill.hpSiswa" class="input" placeholder="Masukkan No. HP siswa" :disabled="phaseLocked" />
-            <p class="mt-1 text-xs text-gray-400">Diisi siswa. Bila dikosongkan, diambil dari profil siswa.</p>
-          </div>
-          <div>
-            <label class="label">Tempat PKL</label>
-            <input v-model="prefill.tempatPkl" class="input bg-gray-50" readonly />
-            <p class="mt-1 text-xs text-gray-400">Otomatis dari pendaftaran Fase 1.</p>
-          </div>
-          <div>
-            <label class="label">Tanggal PKL</label>
-            <input :value="prefill.tanggalPkl" class="input bg-gray-50" readonly />
-            <p class="mt-1 text-xs text-gray-400">Otomatis dari jadwal Fase 3 (masa PKL) gelombang ini.</p>
-          </div>
-          <div>
-            <label class="label">Tahun Pelajaran</label>
-            <input :value="prefill.tahunPelajaran" class="input bg-gray-50" readonly />
+            <input v-model="prefill.hpSiswa" class="input" placeholder="08xxxxxxxxxx" :disabled="phaseLocked" />
           </div>
         </div>
 
-        <div class="mt-5 flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2">
           <button v-if="!phaseLocked && !disahkan" class="btn-primary" :disabled="generating" @click="generate">
-            {{ generating ? 'Membuat surat...' : 'Buat Surat Pernyataan (PDF)' }}
+            {{ generating ? 'Membuat surat...' : 'Buat Surat (PDF)' }}
           </button>
           <button v-if="generatedDocId" class="btn-secondary" @click="downloadPdf">
             Unduh PDF
@@ -287,47 +281,50 @@ onMounted(load);
       </RouterLink>
     </div>
 
-    <div v-if="!loading && !phaseLocked && !disahkan" class="card">
-      <h2 class="mb-4 text-lg font-semibold text-gray-800">Unggah Surat yang Sudah Ditandatangani</h2>
-      <p class="mb-3 text-sm text-gray-500">
-        Setelah print, tanda tangan, dan tempel materai, foto/scan surat lalu unggah di sini.
-        Admin akan memverifikasi kebenaran dan kelengkapan materai.
-      </p>
-      <input
-        class="input"
-        type="file"
-        accept=".pdf,.jpg,.jpeg,.png"
-        :disabled="!generatedDocId"
-        @change="onFileChange"
-      />
-      <button class="btn-primary mt-4" :disabled="uploading || !signedFile || !generatedDocId" @click="uploadSigned">
-        {{ uploading ? 'Mengunggah...' : 'Unggah Surat Bermaterai' }}
-      </button>
+    <div v-if="!loading && !phaseLocked && !disahkan" class="card space-y-4">
+      <div>
+        <h2 class="text-lg font-semibold text-ink-900">2. Unggah Surat Bermaterai</h2>
+        <p class="mt-0.5 text-xs text-ink-500">
+          Unggah foto/scan surat yang sudah ditandatangani di atas materai (PDF/JPG/PNG).
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <input
+          class="input max-w-md flex-1"
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png"
+          :disabled="!generatedDocId"
+          @change="onFileChange"
+        />
+        <button class="btn-primary shrink-0" :disabled="uploading || !signedFile || !generatedDocId" @click="uploadSigned">
+          {{ uploading ? 'Mengunggah...' : 'Unggah Surat' }}
+        </button>
+      </div>
     </div>
 
     <div class="card">
-      <h2 class="mb-4 text-lg font-semibold text-gray-800">Status Surat Pernyataan</h2>
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Jenis</th>
-            <th>Judul</th>
-            <th>Status</th>
-            <th>Catatan</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="d in docs" :key="d.id">
-            <td>{{ d.type }}</td>
-            <td>{{ d.title ?? '-' }}</td>
-            <td><StatusBadge :status="d.status" /></td>
-            <td class="text-gray-500">{{ d.note ?? '-' }}</td>
-          </tr>
-          <tr v-if="docs.length === 0">
-            <td colspan="4" class="py-4 text-center text-gray-400">Belum ada surat pernyataan.</td>
-          </tr>
-        </tbody>
-      </table>
+      <h2 class="mb-3 text-base font-semibold text-ink-900">Status Dokumen</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Judul</th>
+              <th>Status</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="d in docs" :key="d.id">
+              <td>{{ d.title ?? d.type }}</td>
+              <td><StatusBadge :status="d.status" /></td>
+              <td class="text-ink-500">{{ d.note ?? '-' }}</td>
+            </tr>
+            <tr v-if="docs.length === 0">
+              <td colspan="3" class="py-6 text-center text-sm text-ink-400">Belum ada surat pernyataan.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>

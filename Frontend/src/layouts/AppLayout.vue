@@ -218,7 +218,7 @@ const submitChangePassword = async (): Promise<void> => {
             class="input hidden h-9 max-w-[190px] py-1.5 text-[13px] sm:block"
             aria-label="Gelombang aktif"
           >
-            <option v-for="c in cohortStore.cohorts" :key="c.id" :value="c.id">{{ c.name }}</option>
+            <option v-for="c in cohortStore.selectableCohorts" :key="c.id" :value="c.id">{{ c.name }}</option>
           </select>
 
           <RouterLink

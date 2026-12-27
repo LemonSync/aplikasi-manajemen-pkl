@@ -505,7 +505,15 @@ watch(() => props.status.registrationStatus, load);
           <span class="font-medium text-ink-900">{{ waitingMessage.startDate }}</span>. Seluruh persyaratan administrasi pada fase ini telah terpenuhi.
         </p>
         <template #actions>
-          <RouterLink :to="{ name: 'dashboard' }" class="btn-secondary">Kembali ke dashboard</RouterLink>
+          <button
+            v-if="status.registrationDocumentId"
+            class="btn-secondary"
+            :disabled="downloadingSurat"
+            @click="act('unduh', downloadSurat)"
+          >
+            <LoadingSpinner v-if="downloadingSurat" inline />
+            {{ downloadingSurat ? 'Menyiapkan…' : 'Download Surat Permohonan' }}
+          </button>
         </template>
       </QuizStepCard>
     </QuizStage>

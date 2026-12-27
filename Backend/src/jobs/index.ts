@@ -2,7 +2,6 @@ import { AttendanceStatus, Role, StudentPhase } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { logger } from '../config/logger';
 import { notificationService } from '../services/notification.service';
-import { runWaPhaseReminders } from '../services/wa/waReminder.service';
 
 /**
  * Cron job: auto-close absensi yang belum check-out.
@@ -226,5 +225,4 @@ export const runAllJobs = async (): Promise<void> => {
   await cleanupExpiredTokens();
   await autoArchiveCohorts();
   await autoRecordMissedAttendance();
-  await runWaPhaseReminders();
 };

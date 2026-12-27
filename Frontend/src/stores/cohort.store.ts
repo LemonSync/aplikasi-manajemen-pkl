@@ -15,8 +15,12 @@ export const useCohortStore = defineStore('cohort', () => {
   const loaded = ref(false);
   const loading = ref(false);
 
+  const selectableCohorts = computed<CohortRecord[]>(() =>
+    cohorts.value.filter((c) => c.status !== 'CLOSED' && c.status !== 'ARCHIVED')
+  );
+
   const activeCohort = computed<CohortRecord | null>(
-    () => cohorts.value.find((c) => c.id === activeCohortId.value) ?? null
+    () => selectableCohorts.value.find((c) => c.id === activeCohortId.value) ?? null
   );
 
   /** Muat daftar gelombang sekali (idempoten) + pastikan pilihan valid. */
@@ -26,8 +30,8 @@ export const useCohortStore = defineStore('cohort', () => {
     try {
       const { items } = await cohortService.list();
       cohorts.value = items;
-      if (!activeCohortId.value || !items.some((c) => c.id === activeCohortId.value)) {
-        activeCohortId.value = pickActiveCohortId(items);
+      if (!activeCohortId.value || !selectableCohorts.value.some((c) => c.id === activeCohortId.value)) {
+        activeCohortId.value = pickActiveCohortId(selectableCohorts.value);
       }
       loaded.value = true;
     } finally {
@@ -51,5 +55,17 @@ export const useCohortStore = defineStore('cohort', () => {
     loading.value = false;
   };
 
-  return { cohorts, activeCohortId, activeCohort, loaded, loading, ensureLoaded, reset };
+  /** Muat ulang daftar gelombang & sinkronkan gelombang aktif global. */
+  const refresh = async (selectId?: string): Promise<void> => {
+    const { items } = await cohortService.list();
+    cohorts.value = items;
+    if (selectId && selectableCohorts.value.some((c) => c.id === selectId)) {
+      activeCohortId.value = selectId;
+    } else if (!activeCohortId.value || !selectableCohorts.value.some((c) => c.id === activeCohortId.value)) {
+      activeCohortId.value = pickActiveCohortId(selectableCohorts.value);
+    }
+    loaded.value = true;
+  };
+
+  return { cohorts, selectableCohorts, activeCohortId, activeCohort, loaded, loading, ensureLoaded, refresh, reset };
 });

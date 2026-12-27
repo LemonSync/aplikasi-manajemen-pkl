@@ -244,7 +244,6 @@ model Cohort {
   studentRegistries StudentRegistry[]
   finalReports FinalReport[]
   certificates Certificate[]
-  waGroup      WaGroup?
 
   @@index([status])
   @@map("cohorts")
@@ -1002,70 +1001,4 @@ model AuditLog {
 // BOT WHATSAPP (Baileys)
 // ============================================================================
 
-/// Grup pengumuman per gelombang — dibuat bot, diisi lewat link invite.
-model WaGroup {
-  id        String   @id @default(cuid())
-  cohortId  String   @unique
-  cohort    Cohort   @relation(fields: [cohortId], references: [id], onDelete: Cascade)
-  jid       String   @unique @db.VarChar(60)        // e.g. "1234567890-1591284521@g.us"
-  subject   String   @db.VarChar(120)
-  invite    String?  @db.VarChar(255)               // link groupInviteCode (siapa pun boleh masuk)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
-  @@map("wa_groups")
-}
-
-/// Satu node pohon panduan customer service (diedit SUPER_ADMIN di halaman Config).
-model WaGuide {
-  id        String    @id @default(cuid())
-  parentId  String?
-  parent    WaGuide?  @relation("WaGuideTree", fields: [parentId], references: [id], onDelete: Cascade)
-  children  WaGuide[] @relation("WaGuideTree")
-  role      String    @default("SISWA") @db.VarChar(20)  // SISWA | GURU | ADMIN
-  rowId     String    @unique @db.VarChar(60)            // kunci stabil utk selectedRowId / kata kunci
-  label     String    @db.VarChar(120)                   // teks tombol
-  body      String?   @db.Text                           // teks panduan (node daun)
-  imagePath String?   @db.VarChar(255)                   // path relatif storage/wa-guides
-  order     Int       @default(0)
-  depth     Int       @default(0)                        // dijaga <= 3 di service
-  isActive  Boolean   @default(true)
-
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-
-  @@index([parentId])
-  @@index([role, isActive])
-  @@map("wa_guides")
-}
-
-/// Kunci idempotensi pengingat fase: satu kirim per (gelombang, fase, jenis, hari).
-model WaReminderLog {
-  id       String       @id @default(cuid())
-  cohortId String
-  phase    StudentPhase
-  kind     String       @default("START") @db.VarChar(20) // START | END | UPCOMING
-  dayKey   String       @db.VarChar(10)                   // YYYY-MM-DD (TIMEZONE)
-  ok       Boolean
-  detail   String?      @db.Text
-  sentAt   DateTime     @default(now())
-
-  @@unique([cohortId, phase, kind, dayKey])
-  @@index([dayKey])
-  @@map("wa_reminder_logs")
-}
-
-/// Jejak percakapan customer service (dipangkas sesuai retensi).
-model WaMessageLog {
-  id        String   @id @default(cuid())
-  direction String   @db.VarChar(3)      // IN | OUT
-  chatJid   String   @db.VarChar(60)
-  senderJid String?  @db.VarChar(60)
-  kind      String?  @db.VarChar(40)     // text | list-response | media | group
-  body      String?  @db.Text
-
-  createdAt DateTime @default(now())
-
-  @@index([chatJid, createdAt])
-  @@map("wa_message_logs")
-}
